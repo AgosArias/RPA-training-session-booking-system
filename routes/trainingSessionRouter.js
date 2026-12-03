@@ -25,7 +25,6 @@ trainingSessionRouter.route("/").get((req, res, next) => {
   connectToDatabase()
     .then(() =>
       trainingSession.find({
-        personId: req.session.user.personId,
         sessionDate: { $gte: now },
       }),
     )
@@ -43,8 +42,6 @@ trainingSessionRouter
   .get((req, res, next) => {
     res.render("newtrainingSession.ejs", {
       title: "RPA Training Sessions",
-      personName: req.session.user.personName,
-      personId: req.session.user.personId,
     });
   })
 
@@ -53,12 +50,12 @@ trainingSessionRouter
       .then(() =>
         trainingSession.create({
           trainingTopic: req.body.trainingTopic,
+          personName: req.body.personName,
+          personId: req.body.personId,
           sessionDate: req.body.sessionDate,
           cardNumber: req.body.cardNumber,
           cardExpiry: `${req.body.expiryMonth}/${String(req.body.expiryYear).slice(-2)}`,
           securityCode: req.body.securityCode,
-          personName: req.session.user.personName,
-          personId: req.session.user.personId,
         }),
       )
       .then(() => res.redirect("/trainingSession"))
@@ -81,10 +78,7 @@ trainingSessionRouter
     connectToDatabase()
       .then(() => trainingSession.findById(req.params.id))
       .then((sessionFound) => {
-        if (
-          !sessionFound ||
-          sessionFound.personId !== req.session.user.personId
-        ) {
+        if (!sessionFound) {
           throw createError(404, "Training session not found");
         }
 
@@ -100,10 +94,7 @@ trainingSessionRouter
     connectToDatabase()
       .then(() => trainingSession.findById(req.params.id))
       .then((sessionFound) => {
-        if (
-          !sessionFound ||
-          sessionFound.personId !== req.session.user.personId
-        ) {
+        if (!sessionFound) {
           throw createError(404, "Training session not found");
         }
 
@@ -129,16 +120,11 @@ trainingSessionRouter
 
 trainingSessionRouter.post("/:id/delete", (req, res, next) => {
   connectToDatabase()
-    .then(() => trainingSession.findById(req.params.id))
-    .then((sessionFound) => {
-      if (
-        !sessionFound ||
-        sessionFound.personId !== req.session.user.personId
-      ) {
+    .then(() => trainingSession.findByIdAndDelete(req.params.id))
+    .then((deletedSession) => {
+      if (!deletedSession) {
         throw createError(404, "Training session not found");
       }
-
-      return trainingSession.findByIdAndDelete(req.params.id);
     })
     .then(() => res.redirect("/trainingSession"))
     .catch((err) => next(err));
@@ -154,21 +140,23 @@ trainingSessionRouter
 
     res.render("trainingSessionReportForm", {
       title: "Training Session Report",
-      personName: req.session.user.personName,
       startDate: dateForInput(startDate),
       endDate: dateForInput(endDate),
     });
   })
   .post((req, res, next) => {
     const personName = (req.body.personName || "").trim();
+    const personId = (req.body.personId || "").trim();
 
-    if (!personName || !req.body.startDate || !req.body.endDate) {
-      return next(createError(400, "Complete all report fields"));
-    }
-
-    // El nombre debe corresponder a la cuenta autenticada.
-    if (personName !== req.session.user.personName) {
-      return next(createError(403, "The name does not match your account"));
+    if (
+      !personName ||
+      !/^\d{10}$/.test(personId) ||
+      !req.body.startDate ||
+      !req.body.endDate
+    ) {
+      return next(
+        createError(400, "Enter a name, a 10-digit participant ID, and both dates"),
+      );
     }
 
     const startDate = new Date(req.body.startDate + "T00:00:00");
@@ -185,7 +173,8 @@ trainingSessionRouter
     connectToDatabase()
       .then(() =>
         trainingSession.find({
-          personId: req.session.user.personId,
+          personName,
+          personId,
           sessionDate: {
             $gte: startDate,
             $lte: endDate,
@@ -195,7 +184,8 @@ trainingSessionRouter
       .then((trainingSessionFound) => {
         res.render("trainingSessionReport", {
           title: "Training Session Report",
-          personName: req.session.user.personName,
+          personName,
+          personId,
           startDate: req.body.startDate,
           endDate: req.body.endDate,
           trainingSessionList: trainingSessionFound,

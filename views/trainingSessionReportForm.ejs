@@ -9,7 +9,16 @@
             type="text"
             id="personName"
             name="personName"
-            value="<%= personName %>"
+            required
+        >
+
+        <label for="personId">Participant ID</label>
+        <input
+            type="text"
+            id="personId"
+            name="personId"
+            minlength="10"
+            maxlength="10"
             required
         >
 

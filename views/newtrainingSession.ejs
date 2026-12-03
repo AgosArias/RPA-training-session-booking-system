@@ -19,10 +19,10 @@
 				</select>
 
 				<label for="personName">Participant name</label>
-				<input type="text" id="personName" name="personName" value="<%= personName %>" readonly>
+				<input type="text" id="personName" name="personName" required>
 
 				<label for="personId">Participant ID</label>
-				<input type="text" id="personId" name="personId" value="<%= personId %>" readonly>
+				<input type="text" id="personId" name="personId" minlength="10" maxlength="10" required>
 
 				<label for="sessionDate">Training date and time</label>
 				<input type="datetime-local" id="sessionDate" name="sessionDate" required>
