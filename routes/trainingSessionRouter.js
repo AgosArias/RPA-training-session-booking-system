@@ -6,17 +6,21 @@ const trainingSession = require("../models/trainingSession");
 const trainingSessionRouter = express.Router();
 
 trainingSessionRouter.route('/')
-.get((req,res,next) => {
-    connectToDatabase()
-      .then(() => trainingSession.find())
-      .then((trainingSessionfound) => {
-            res.render('currentorder', {
-          trainingSessionList: trainingSessionfound,
-                title: 'All Training Sessions'
-        });
-      })
-      .catch((err) => next(err));
-  });
+    .get((req, res, next) => {
+        connectToDatabase()
+            .then(() =>
+                trainingSession.find({
+                    personId: req.session.user.personId
+                })
+            )
+            .then((trainingSessionFound) => {
+                res.render('currentorder', {
+                    trainingSessionList: trainingSessionFound,
+                    title: 'All Training Sessions'
+                });
+            })
+            .catch((err) => next(err));
+    });
 
 
 trainingSessionRouter.route('/create')
@@ -30,14 +34,16 @@ trainingSessionRouter.route('/create')
 
   .post((req, res, next) => {
     connectToDatabase()
-      .then(() => trainingSession.create(req.body))
-      .then(() => trainingSession.find())
-      .then((trainingSessionfound) => {
-            res.render('currentorder', {
-          trainingSessionList: trainingSessionfound,
-                title: 'All Training Sessions'
-        });
-      })
+      .then(() => trainingSession.create({
+          trainingTopic: req.body.trainingTopic,
+          sessionDate: req.body.sessionDate,
+          cardNumber: req.body.cardNumber,
+          cardExpiry: req.body.cardExpiry,
+          securityCode: req.body.securityCode,
+          personName: req.session.user.personName,
+          personId: req.session.user.personId
+      }))
+      .then(() => res.redirect('/trainingSession'))
       .catch((err) => next(err));
   })
 
