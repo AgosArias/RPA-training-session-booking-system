@@ -10,7 +10,8 @@ function connectToDatabase()
 		console.log("Connected correctly to server");
 	}, (err) => {     
 				connectionPromise = null;
-				console.log(err); });
+				console.log(err); 
+				throw err;});
 	
 	return connectionPromise;
 }
