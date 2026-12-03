@@ -1,3 +1,18 @@
-<h1><%= message %></h1>
-<h2><%= error.status %></h2>
-<pre><%= error.stack %></pre>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title><%= title %></title>
+
+</head>
+
+<body>
+  <main class="error-page">
+    <section class="error-card">
+      <p class="error-status">Error <%= status %></p>
+      <h1><%= title %></h1>
+      <p class="error-message"><%= message %></p>
+      <a class="home-link" href="/">Return to home</a>
+    </section>
+  </main>
+</body>
+</html>

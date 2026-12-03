@@ -7,6 +7,7 @@ var logger = require('morgan');
 var indexRouter = require('./routes/index');
 
 var trainingSessionRouter = require('./routes/trainingSessionRouter');
+const { stat } = require('fs');
 
 var app = express();
 
@@ -24,16 +25,29 @@ app.use('/', indexRouter);
 app.use('/trainingSession', trainingSessionRouter);
 
 app.use(function(req, res, next) {
-  next(createError(404));
+	next(createError(404));
 });
 
 app.use(function(err, req, res, next) {
+	console.error(err);
+	var status = err.status || 500;
+	var title;
+	var message;
 
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  res.status(err.status || 500);
-  res.render('pages/error');
+	if(status == 404)
+	{
+		title = 'Page not found';
+		message= 'We could not find the page';
+	}
+	else{
+		title = 'Something went wrong';
+		message= 'We could not complete your request. Please try again later.';
+	}
+	res.status(status).render('pages/error',{
+		status : status,
+		title: title,
+		message: message
+	})
 });
 
 module.exports = app;
