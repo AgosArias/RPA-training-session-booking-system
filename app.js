@@ -1,11 +1,11 @@
 require('dotenv').config();
 
+var requireLogin = require('./middleware/requireLogin');
 var session = require('express-session');
 var FileStore = require('session-file-store')(session);
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
-var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var authRouter = require('./routes/authRouter');
 
@@ -20,7 +20,6 @@ app.set('view engine', 'ejs');
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(session({
   name: 'rpa-training.sid',
@@ -32,8 +31,7 @@ app.use(session({
 app.use('/', authRouter);
 app.use('/', indexRouter);
 
-app.use('/trainingSession', trainingSessionRouter);
-
+app.use('/trainingSession', requireLogin, trainingSessionRouter);
 app.use(function(req, res, next) {
 	next(createError(404));
 });

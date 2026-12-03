@@ -5,13 +5,6 @@ const trainingSession = require("../models/trainingSession");
 
 const trainingSessionRouter = express.Router();
 
-trainingSessionRouter.use((req, res, next) => {
-    if (!req.session.user) {
-        return res.redirect('/login');
-    }
-    next();
-});
-
 trainingSessionRouter.route('/')
 .get((req,res,next) => {
     connectToDatabase()
@@ -23,13 +16,7 @@ trainingSessionRouter.route('/')
         });
       })
       .catch((err) => next(err));
-  })
-.post((req, res, next) => {
-})
-.put((req, res, next) => {
-})
-.delete((req, res, next) => {
-});
+  });
 
 
 trainingSessionRouter.route('/create')
@@ -126,6 +113,52 @@ trainingSessionRouter.post('/:id/delete', (req, res, next) => {
             res.render('currentorder', {
                 trainingSessionList: trainingSessionFound,
                 title: 'All Training Sessions'
+            });
+        })
+        .catch((err) => next(err));
+});
+
+trainingSessionRouter.route('/report')
+.get((req, res, next) => {
+    res.render('trainingSessionReportForm', {
+        title: 'Training Session Report'
+    });
+})
+.post((req, res, next) => {
+    if (!req.body.personName || !req.body.startDate || !req.body.endDate) {
+        return next(createError(400, 'Complete all report fields'));
+    }
+
+    const personName = req.body.personName.trim();
+    const startDate = new Date(req.body.startDate + 'T00:00:00');
+    const endDate = new Date(req.body.endDate + 'T23:59:59.999');
+
+    if (
+        !personName ||
+        isNaN(startDate.getTime()) ||
+        isNaN(endDate.getTime()) ||
+        startDate > endDate
+    ) {
+        return next(createError(400, 'Enter a valid name and date range'));
+    }
+
+    connectToDatabase()
+        .then(() =>
+            trainingSession.find({
+                personName: personName,
+                sessionDate: {
+                    $gte: startDate,
+                    $lte: endDate
+                }
+            })
+        )
+        .then((trainingSessionFound) => {
+            res.render('trainingSessionReport', {
+                title: 'Training Session Report',
+                personName: personName,
+                startDate: req.body.startDate,
+                endDate: req.body.endDate,
+                trainingSessionList: trainingSessionFound
             });
         })
         .catch((err) => next(err));
