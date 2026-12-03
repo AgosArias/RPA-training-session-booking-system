@@ -20,9 +20,13 @@ trainingSessionRouter.route('/')
 
 
 trainingSessionRouter.route('/create')
-.get((req,res,next) => {
-    res.render('newtrainingSession.ejs', { title: 'RPA Training Sessions' });   
-  })
+.get((req, res, next) => {
+    res.render('newtrainingSession.ejs', {
+        title: 'RPA Training Sessions',
+        personName: req.session.user.personName,
+        personId: req.session.user.personId
+    });
+})
 
   .post((req, res, next) => {
     connectToDatabase()
