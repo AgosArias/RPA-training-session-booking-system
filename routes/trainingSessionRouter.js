@@ -73,12 +73,12 @@ trainingSessionRouter
   .post((req, res, next) => {
     connectToDatabase()
       .then(() =>
-        trainingSession.findByIdAndUpdate(req.params.id, {
-          trainingTopic: req.body.trainingTopic,
-          personName: req.body.personName,
-          personId: req.body.personId,
-          sessionDate: req.body.sessionDate,
-        }),
+        trainingSession.findByIdAndUpdate(req.params.id, req.body,
+            {
+                new: true, 
+                runValidators: true
+            }
+        ),
       )
       .then((updatedSession) => {
         if (!updatedSession) {

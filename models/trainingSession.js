@@ -1,11 +1,19 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
+const trainingTopics = [
+    "UiPath Fundamentals",
+    "Process Analysis and Automation Design",
+    "Working with Queues and Orchestrator",
+    "Exception Handling and Troubleshooting"
+];
+
 var trainingSessionSchema = new Schema(
 {
     trainingTopic: {
 		type: String,
 		required: true,
+		enum: trainingTopics,
     },
     personName: {
 		type: String,
@@ -14,6 +22,8 @@ var trainingSessionSchema = new Schema(
     personId: {
 		type: String,
 		required: true,
+            minlength: 10,
+            maxlength: 10
     },
     sessionDate: {
 		type: Date,
