@@ -30,8 +30,22 @@
 				<label for="cardNumber">Card number</label>
 				<input type="text" id="cardNumber" name="cardNumber" required>
 
-				<label for="cardExpiry">Expiry date</label>
-				<input type="text" id="cardExpiry" name="cardExpiry" placeholder="MM/YY" required>
+                <label for="expiryMonth">Expiry month</label>
+                <select id="expiryMonth" name="expiryMonth" required>
+                    <option value="">Month</option>
+                    <% for (let month = 1; month <= 12; month++) { %>
+                        <option value="<%= String(month).padStart(2, '0') %>"><%= String(month).padStart(2, '0') %></option>
+                    <% } %>
+                </select>
+
+                <label for="expiryYear">Expiry year</label>
+                <select id="expiryYear" name="expiryYear" required>
+                    <option value="">Year</option>
+                    <% const year = new Date().getFullYear(); %>
+                    <% for (let i = year; i < year + 10; i++) { %>
+                        <option value="<%= i %>"><%= i %></option>
+                    <% } %>
+                </select>
 
 				<label for="securityCode">Security code</label>
 				<input type="password" id="securityCode" name="securityCode" required>
@@ -41,4 +55,5 @@
 		</div>
 
 	</div>
+	<script src="/javascripts/cardExpiry.js" defer></script>
 	<% include partials/foot %>

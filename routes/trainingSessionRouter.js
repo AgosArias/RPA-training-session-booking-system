@@ -55,7 +55,7 @@ trainingSessionRouter
           trainingTopic: req.body.trainingTopic,
           sessionDate: req.body.sessionDate,
           cardNumber: req.body.cardNumber,
-          cardExpiry: req.body.cardExpiry,
+          cardExpiry: `${req.body.expiryMonth}/${String(req.body.expiryYear).slice(-2)}`,
           securityCode: req.body.securityCode,
           personName: req.session.user.personName,
           personId: req.session.user.personId,
