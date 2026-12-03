@@ -11,6 +11,7 @@
     <% if (trainingSessionList.length === 0) { %>
         <p>No sessions were found for this date range.</p>
     <% } else { %>
+        <div class="table-scroll">
         <table>
             <thead>
                 <tr>
@@ -29,6 +30,7 @@
                 <% } %>
             </tbody>
         </table>
+        </div>
     <% } %>
 
     <a href="/trainingSession/report">Create another report</a>

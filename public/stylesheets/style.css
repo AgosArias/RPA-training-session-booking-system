@@ -251,3 +251,24 @@ button:hover {
 .booking-form button {
 	padding: 10px 20px;
 }
+
+.table-scroll {
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-panel);
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+th {
+    color: var(--color-celeste);
+}
