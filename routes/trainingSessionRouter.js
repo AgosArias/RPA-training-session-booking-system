@@ -7,16 +7,19 @@ const trainingSessionRouter = express.Router();
 
 trainingSessionRouter.route('/')
     .get((req, res, next) => {
+        const now = new Date();
+
         connectToDatabase()
             .then(() =>
                 trainingSession.find({
-                    personId: req.session.user.personId
+                    personId: req.session.user.personId,
+                    sessionDate: { $gte: now }
                 })
             )
             .then((trainingSessionFound) => {
                 res.render('currentorder', {
                     trainingSessionList: trainingSessionFound,
-                    title: 'All Training Sessions'
+                    title: 'Upcoming Training Sessions'
                 });
             })
             .catch((err) => next(err));
@@ -157,10 +160,10 @@ function dateForInput(date) {
 
 trainingSessionRouter.route('/report')
     .get((req, res, next) => {
-        const startDate = new Date();
         const endDate = new Date();
+        const startDate = new Date();
 
-        endDate.setDate(endDate.getDate() + 30);
+        startDate.setDate(startDate.getDate() - 30);
 
         res.render('trainingSessionReportForm', {
             title: 'Training Session Report',
