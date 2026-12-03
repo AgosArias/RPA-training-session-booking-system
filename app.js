@@ -1,3 +1,7 @@
+require('dotenv').config();
+
+var session = require('express-session');
+var FileStore = require('session-file-store')(session);
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -19,7 +23,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
-
+app.use(session({
+  name: 'rpa-training.sid',
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  store: new FileStore()
+}));
 app.use('/', indexRouter);
 
 app.use('/trainingSession', trainingSessionRouter);
