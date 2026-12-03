@@ -1,64 +1,51 @@
 <% include partials/head %>
 
-<div class="wrapper">
-    <h1><%= title %></h1>
+	<div class="wrapper">
+		<h1>
+			<%= title %>
+		</h1>
 
-    <p>Current training date: <%= trainingSession.sessionDate.toLocaleString() %></p>
-    <p>Select the date and time again before saving.</p>
+		<p>
+			<strong>Participant name:</strong>
+			<%= trainingSession.personName %>
+		</p>
 
-    <div class="booking-form">
-        <form action="/trainingSession/<%= trainingSession._id %>/edit" method="post">
-            <label for="trainingTopic">RPA training topic</label>
-            <select id="trainingTopic" name="trainingTopic" required>
-                <option value="UiPath Fundamentals"
-                    <% if (trainingSession.trainingTopic === 'UiPath Fundamentals') { %>selected<% } %>>
-                    UiPath Fundamentals
-                </option>
+		<p>
+			<strong>Participant ID:</strong>
+			<%= trainingSession.personId %>
+		</p>
 
-                <option value="Process Analysis and Automation Design"
-                    <% if (trainingSession.trainingTopic === 'Process Analysis and Automation Design') { %>selected<% } %>>
-                    Process Analysis and Automation Design
-                </option>
+		<div class="booking-form">
+			<form action="/trainingSession/<%= trainingSession._id %>/edit" method="post">
+				<label for="trainingTopic">RPA training topic</label>
+				<select id="trainingTopic" name="trainingTopic" required>
+					<option value="UiPath Fundamentals" <% if (trainingSession.trainingTopic==='UiPath Fundamentals' ) {
+						%>selected<% } %>>
+							UiPath Fundamentals
+					</option>
 
-                <option value="Working with Queues and Orchestrator"
-                    <% if (trainingSession.trainingTopic === 'Working with Queues and Orchestrator') { %>selected<% } %>>
-                    Working with Queues and Orchestrator
-                </option>
+					<option value="Process Analysis and Automation Design" <% if
+						(trainingSession.trainingTopic==='Process Analysis and Automation Design' ) { %>selected<% } %>>
+							Process Analysis and Automation Design
+					</option>
 
-                <option value="Exception Handling and Troubleshooting"
-                    <% if (trainingSession.trainingTopic === 'Exception Handling and Troubleshooting') { %>selected<% } %>>
-                    Exception Handling and Troubleshooting
-                </option>
-            </select>
+					<option value="Working with Queues and Orchestrator" <% if
+						(trainingSession.trainingTopic==='Working with Queues and Orchestrator' ) { %>selected<% } %>>
+							Working with Queues and Orchestrator
+					</option>
 
-            <label for="personName">Participant name</label>
-            <input
-                type="text"
-                id="personName"
-                name="personName"
-                value="<%= trainingSession.personName %>"
-                required>
+					<option value="Exception Handling and Troubleshooting" <% if
+						(trainingSession.trainingTopic==='Exception Handling and Troubleshooting' ) { %>selected<% } %>>
+							Exception Handling and Troubleshooting
+					</option>
+				</select>
 
-            <label for="personId">Participant ID</label>
-            <input
-                type="text"
-                id="personId"
-                name="personId"
-                value="<%= trainingSession.personId %>"
-                minlength="10"
-                maxlength="10"
-                required>
+				<label for="sessionDate">Training date and time</label>
+				<input type="datetime-local" id="sessionDate" name="sessionDate" value="<%= sessionDate %>" required>
 
-            <label for="sessionDate">New training date and time</label>
-            <input
-                type="datetime-local"
-                id="sessionDate"
-                name="sessionDate"
-                required>
+				<button type="submit">Save changes</button>
+			</form>
+		</div>
+	</div>
 
-            <button type="submit">Save changes</button>
-        </form>
-    </div>
-</div>
-
-<% include partials/foot %>
+	<% include partials/foot %>
