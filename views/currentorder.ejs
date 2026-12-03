@@ -1,34 +1,52 @@
 <% include partials/head %>
-<div class="wrapper">
-	<h1>
-	<%= title %>
-	</h1>
-	<div class="ra-r"></div>
+	<div class="wrapper">
+		<h1>
+			<%= title %>
+		</h1>
+		<div class="ra-r"></div>
 
-	<table class="table table-inverse">
-		<thead>
-			<tr>
-				<th>RPA topic</th>
-				<th>Participant</th>
-				<th>Participant ID</th>
-				<th>Training date</th>
-				<th>Booking created</th>
-			</tr>
-		</thead>
-
-		<tbody>
-			<% for(var i=0; i < trainingSessionList.length; i++) { %>
+		<table class="table table-inverse">
+			<thead>
 				<tr>
-					<td><%= trainingSessionList[i].trainingTopic %></td>
-					<td><%= trainingSessionList[i].personName %></td>
-					<td><%= trainingSessionList[i].personId %></td>
-					<td><%= trainingSessionList[i].sessionDate %></td>
-					<td><%= trainingSessionList[i].createdAt %></td>
+					<th>RPA topic</th>
+					<th>Participant</th>
+					<th>Participant ID</th>
+					<th>Training date</th>
+					<th>Booking created</th>
+					<th>Actions</th>
 				</tr>
-				<% } %>
-		</tbody>
+			</thead>
 
-	</table>
+			<tbody>
+				<% for(var i=0; i < trainingSessionList.length; i++) { %>
+					<tr>
+						<td>
+							<%= trainingSessionList[i].trainingTopic %>
+						</td>
+						<td>
+							<%= trainingSessionList[i].personName %>
+						</td>
+						<td>
+							<%= trainingSessionList[i].personId %>
+						</td>
+						<td>
+							<%= trainingSessionList[i].sessionDate.toLocaleString() %>
+						</td>
+						<td>
+							<%= trainingSessionList[i].createdAt.toLocaleString() %>
+						</td>
+						<td><a href="/trainingSession/<%= trainingSessionList[i]._id %>/edit" title="Edit session"
+								aria-label="Edit session">✏️</a>
+							<form action="/trainingSession/<%= trainingSessionList[i]._id %>/delete" method="post"
+								style="display:inline">
+								<button type="submit" title="Delete session" aria-label="Delete session">🗑️</button>
+							</form>
+						</td>
+					</tr>
+					<% } %>
+			</tbody>
 
-</div>
-<% include partials/foot %>
+		</table>
+
+	</div>
+	<% include partials/foot %>
