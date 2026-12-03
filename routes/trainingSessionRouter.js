@@ -57,69 +57,90 @@ trainingSessionRouter.route('/create')
     res.end("Delete operation not  supported on /trainingSession/create");
   });
 
-trainingSessionRouter
-  .route("/:id/edit")
-  .get((req, res, next) => {
-    connectToDatabase()
-      .then(() => trainingSession.findById(req.params.id))
-      .then((trainingSessionFound) => {
-        if (!trainingSessionFound) {
-          return next(createError(404, "Training session not found"));
-        }
+trainingSessionRouter.route('/:id/edit')
+    .get((req, res, next) => {
+        connectToDatabase()
+            .then(() => trainingSession.findById(req.params.id))
+            .then((sessionFound) => {
+                if (
+                    !sessionFound ||
+                    sessionFound.personId !== req.session.user.personId
+                ) {
+                    throw createError(404, 'Training session not found');
+                }
 
-        res.render("edittrainingSession", {
-          title: "Edit Training Session",
-          trainingSession: trainingSessionFound,
-        });
-      })
-      .catch((err) => next(err));
-  })
-  .post((req, res, next) => {
-    connectToDatabase()
-      .then(() =>
-        trainingSession.findByIdAndUpdate(req.params.id, req.body,
-            {
-                new: true, 
-                runValidators: true
-            }
-        ),
-      )
-      .then((updatedSession) => {
-        if (!updatedSession) {
-          return next(createError(404, "Training session not found"));
-        }
+                res.render('edittrainingSession', {
+                    title: 'Edit Training Session',
+                    trainingSession: sessionFound
+                });
+            })
+            .catch((err) => next(err));
+    })
+    .post((req, res, next) => {
+        connectToDatabase()
+            .then(() => trainingSession.findById(req.params.id))
+            .then((sessionFound) => {
+                if (
+                    !sessionFound ||
+                    sessionFound.personId !== req.session.user.personId
+                ) {
+                    throw createError(404, 'Training session not found');
+                }
 
-        return trainingSession.find();
-      })
-      .then((trainingSessionFound) => {
-        if (!trainingSessionFound) {
-          return;
-        }
+                const update = {
+                    trainingTopic: req.body.trainingTopic,
+                    sessionDate: req.body.sessionDate,
+                    cardNumber: req.body.cardNumber,
+                    cardExpiry: req.body.cardExpiry,
+                    securityCode: req.body.securityCode
+                };
 
-        res.render("currentorder", {
-          trainingSessionList: trainingSessionFound,
-          title: "All Training Sessions",
-        });
-      })
-      .catch((err) => next(err));
-  });
+                return trainingSession.findByIdAndUpdate(
+                    req.params.id,
+                    update,
+                    {
+                        new: true,
+                        runValidators: true
+                    }
+                );
+            })
+            .then((updatedSession) => {
+                if (!updatedSession) {
+                    throw createError(404, 'Training session not found');
+                }
 
+                return trainingSession.find({
+                    personId: req.session.user.personId
+                });
+            })
+            .then((trainingSessionFound) => {
+                res.render('currentorder', {
+                    trainingSessionList: trainingSessionFound,
+                    title: 'All Training Sessions'
+                });
+            })
+            .catch((err) => next(err));
+    });
 
 trainingSessionRouter.post('/:id/delete', (req, res, next) => {
     connectToDatabase()
-        .then(() => trainingSession.findByIdAndDelete(req.params.id))
-        .then((deletedSession) => {
-            if (!deletedSession) {
-                return next(createError(404, 'Training session not found'));
+        .then(() => trainingSession.findById(req.params.id))
+        .then((sessionFound) => {
+            if (
+                !sessionFound ||
+                sessionFound.personId !== req.session.user.personId
+            ) {
+                throw createError(404, 'Training session not found');
             }
 
-            return trainingSession.find();
+            return trainingSession.findByIdAndDelete(req.params.id);
         })
+        .then(() =>
+            trainingSession.find({
+                personId: req.session.user.personId
+            })
+        )
         .then((trainingSessionFound) => {
-            if (!trainingSessionFound) {
-                return;
-            }
-
             res.render('currentorder', {
                 trainingSessionList: trainingSessionFound,
                 title: 'All Training Sessions'
@@ -127,7 +148,6 @@ trainingSessionRouter.post('/:id/delete', (req, res, next) => {
         })
         .catch((err) => next(err));
 });
-
 function dateForInput(date) {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
