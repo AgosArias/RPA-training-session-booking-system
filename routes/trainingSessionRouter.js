@@ -13,13 +13,10 @@ function dateForInput(date) {
 }
 
 function dateTimeForInput(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
 
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
+  return `${dateForInput(date)}T${hours}:${minutes}`;
 }
 
 trainingSessionRouter.route("/").get((req, res, next) => {
@@ -113,9 +110,6 @@ trainingSessionRouter
         const update = {
           trainingTopic: req.body.trainingTopic,
           sessionDate: req.body.sessionDate,
-          cardNumber: req.body.cardNumber,
-          cardExpiry: req.body.cardExpiry,
-          securityCode: req.body.securityCode,
         };
 
         return trainingSession.findByIdAndUpdate(req.params.id, update, {
@@ -129,12 +123,6 @@ trainingSessionRouter
         }
 
         res.redirect("/trainingSession");
-      })
-      .then((trainingSessionFound) => {
-        const update = {
-          trainingTopic: req.body.trainingTopic,
-          sessionDate: req.body.sessionDate,
-        };
       })
       .catch((err) => next(err));
   });
@@ -152,17 +140,7 @@ trainingSessionRouter.post("/:id/delete", (req, res, next) => {
 
       return trainingSession.findByIdAndDelete(req.params.id);
     })
-    .then(() =>
-      trainingSession.find({
-        personId: req.session.user.personId,
-      }),
-    )
-    .then((trainingSessionFound) => {
-      res.render("currentorder", {
-        trainingSessionList: trainingSessionFound,
-        title: "All Training Sessions",
-      });
-    })
+    .then(() => res.redirect("/trainingSession"))
     .catch((err) => next(err));
 });
 
