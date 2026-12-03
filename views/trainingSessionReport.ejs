@@ -1,0 +1,37 @@
+<% include partials/head %>
+
+<div class="wrapper">
+    <h1><%= title %></h1>
+
+    <p>Participant: <%= personName %></p>
+    <p>From: <%= startDate %></p>
+    <p>To: <%= endDate %></p>
+    <p>Number of sessions: <%= trainingSessionList.length %></p>
+
+    <% if (trainingSessionList.length === 0) { %>
+        <p>No sessions were found for this date range.</p>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>RPA topic</th>
+                    <th>Training date</th>
+                    <th>Booking created</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (let i = 0; i < trainingSessionList.length; i++) { %>
+                    <tr>
+                        <td><%= trainingSessionList[i].trainingTopic %></td>
+                        <td><%= trainingSessionList[i].sessionDate.toLocaleString() %></td>
+                        <td><%= trainingSessionList[i].createdAt.toLocaleString() %></td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <a href="/trainingSession/report">Create another report</a>
+</div>
+
+<% include partials/foot %>

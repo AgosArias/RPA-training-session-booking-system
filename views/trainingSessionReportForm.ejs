@@ -1,0 +1,38 @@
+<% include partials/head %>
+
+<div class="wrapper">
+    <h1><%= title %></h1>
+
+    <form action="/trainingSession/report" method="POST">
+        <label for="personName">Participant name</label>
+        <input
+            type="text"
+            id="personName"
+            name="personName"
+            value="<%= personName %>"
+            required
+        >
+
+        <label for="startDate">From</label>
+        <input
+            type="date"
+            id="startDate"
+            name="startDate"
+            value="<%= startDate %>"
+            required
+        >
+
+        <label for="endDate">To</label>
+        <input
+            type="date"
+            id="endDate"
+            name="endDate"
+            value="<%= endDate %>"
+            required
+        >
+
+        <button type="submit">Generate report</button>
+    </form>
+</div>
+
+<% include partials/foot %>
