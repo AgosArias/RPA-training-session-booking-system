@@ -10,7 +10,7 @@
     "cookie-parser": "^1.4.4",
     "debug": "~2.6.9",
     "dotenv": "^18.0.9",
-    "ejs": "^7.0.2",
+    "ejs": "2.7.4",
     "express": "^4.22.3",
     "express-session": "^1.19.0",
     "http-errors": "~1.6.2",

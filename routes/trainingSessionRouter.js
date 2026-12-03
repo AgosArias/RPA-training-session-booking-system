@@ -5,6 +5,13 @@ const trainingSession = require("../models/trainingSession");
 
 const trainingSessionRouter = express.Router();
 
+trainingSessionRouter.use((req, res, next) => {
+    if (!req.session.user) {
+        return res.redirect('/login');
+    }
+    next();
+});
+
 trainingSessionRouter.route('/')
 .get((req,res,next) => {
     connectToDatabase()
